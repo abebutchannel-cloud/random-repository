@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <script type="module" src="https://jsdelivr.net"></script>
+    <link rel="stylesheet" href="https://jsdelivr.net" />
+    <title>Overcomplicated Addition Engine</title>
+</head>
+<body>
+
+    <gradio-lite>
+    <file name="app.py">
+#Step 1: Preparing the functions
+import gradio as gr
+import time
+#Step 2: Preparing arithmetical steps
+def halfAdder(a,b):
+  sumb = a^b
+  carry = a&b
+  return carry, sumb
+def fullAdder(a,b,c):
+  carry1, sum1 = halfAdder(a,b)
+  carry2, finalsum = halfAdder(sum1, c)
+  finalcarry = carry1 | carry2
+  return finalcarry, finalsum
+#Step 3: Executing steps in master function
+def addingbutcomplicated(a,b):
+  alist = [int(bit) for bit in bin(a)[2:]]
+  blist = [int(bit) for bit in bin(b)[2:]]
+  alist.reverse()
+  blist.reverse()
+  currentcarry = 0
+  finalresult = []
+  Logs = ""
+  for i in range(16):
+    adigit = alist.pop(0) if alist else 0
+    bdigit = blist.pop(0) if blist else 0
+    carry, sumb = fullAdder(adigit, bdigit, currentcarry)
+    currentcarry = carry
+    finalresult.append(sumb)
+    time.sleep(0.2)
+    logLine = f"step {i}: {adigit}+{bdigit}={sumb} with carry {currentcarry}\n"
+    Logs = Logs + logLine
+    yield Logs
+  finalresult.reverse()
+  binstr = "".join(str(b) for b in finalresult)
+  finaldec = int(binstr, 2)
+  yield f"final decimmal result: {finaldec}\n\n" + Logs
+with gr.Blocks() as demo:
+  gr.Markdown("# Overcomplicated Addition")
+  with gr.Row():
+    numA = gr.Number(label="Enter first integer", value=23, precision=0)
+    numB = gr.Number(label="Enter second integer", value=53, precision=0)
+  outputbox = gr.Textbox(label="Logs",lines=10,interactive=False)
+  submit_btn = gr.Button(value="Go execute",variant="primary")
+  submit_btn.click(
+      fn=addingbutcomplicated,
+      inputs=[numA, numB],
+      outputs=outputbox
+  )
+demo.launch()
+    </file>
+    </gradio-lite>
+
+</body>
+</html>

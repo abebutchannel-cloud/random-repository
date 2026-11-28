@@ -11,7 +11,6 @@
     <file name="app.py">
 #Step 1: Preparing the functions
 import gradio as gr
-import time
 #Step 2: Preparing arithmetical steps
 def halfAdder(a,b):
   sumb = a^b
@@ -37,7 +36,6 @@ def addingbutcomplicated(a,b):
     carry, sumb = fullAdder(adigit, bdigit, currentcarry)
     currentcarry = carry
     finalresult.append(sumb)
-    time.sleep(0.2)
     logLine = f"step {i}: {adigit}+{bdigit}={sumb} with carry {currentcarry}\n"
     Logs = Logs + logLine
     yield Logs
